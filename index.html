@@ -5,7 +5,8 @@
   telle quelle sur https://sleepwellapp.github.io/tessela-privacy/ (docs/privacy/README.md). Deux langues (en, fr) ;
   ?lang= ou #fr choisit.
   Les faits, tirés du code (branche m/fr44, 25 nov. 2026) :
-  - sauvegarde locale : Assets/Scripts/View/Saves.cs (save.txt dans le dossier persistant), aucun compte, aucun serveur ;
+  - sauvegarde locale : Assets/Scripts/View/Saves.cs (save.txt dans le dossier persistant), aucun compte à nous, aucun
+    serveur ; sa copie Play Jeux : voir fr171 plus bas ;
   - la mesure : Core/Measure.cs (rien avant le oui, en mémoire seulement, effacée sur un non ; plantages en attente
     effacés), Core/MeasurePlan.cs et docs/ANALYTICS.md (événements), Bootstrap/FirebaseSink.cs (signaux pub refusés),
     View/Mesure.cs (clé de plantage « grid ») ; la carte s'ouvre après la première grille gagnée (Balance.ConsentAfterGrid) ;
@@ -14,8 +15,8 @@
     gardée sur l'appareil, envoyée seulement après le oui) ;
   - pubs : Ads/AdMobProvider.cs et Ads/UmpConsentProvider.cs (Google Mobile Ads, formulaire UMP avant toute requête) ;
     données du SDK : https://developers.google.com/admob/android/privacy/play-data-disclosure ;
-  - fr128 (8 déc. 2026) : Unity Ads enchérit par la médiation d'AdMob sur le seul bloc « bonus » (la vidéo d'indice) ;
-    « entre-grilles » reste Google seul (images seulement, rien ne garantit qu'une enchère Unity y reste une image).
+  - fr128 (8 déc. 2026) : Unity Ads enchérit par la médiation d'AdMob sur le seul bloc « bonus » (toutes les vidéos au choix) ;
+    « entre-grilles » reste Google seul (image ou vidéo depuis le 30 déc. 2026, mon06, docs/PUBS.md).
     Adaptateur com.google.ads.mediation:unity 4.20.1.0 + com.unity3d.ads:unity-ads 4.20.1 (4.22.0.0 + 4.22.0 depuis fr151)
     (Assets/Editor/TesselaMediationDependencies.xml). Déclaration Play du SDK Unity Ads 4.20, relue le 2026-12-08 :
     https://docs.unity.com/en-us/ads-android/4.20.0/privacy/developer-consent/disclosures/google-data-safety :
@@ -34,6 +35,24 @@
     contractuelles types) ; Europe : signal TCF, vendeur IAB n° 667, « The Vungle SDK will read the TCF v2 string provided
     by the CMP » (support.vungle.com, article 360047780372). Le jeu ne demande aucune permission de position.
   - achats : Core/Shop.cs, Iap/UnityIapStore.cs (Google Play Billing ; le pass du mois est un abonnement) ;
+  - fr171 (30 déc. 2026), relu dans le code de main (commit f10bae6) :
+    . les vidéos au choix : les six appels à ShowRewarded de Assets/Scripts/View, tous sur le bloc « bonus » : un indice et
+      la vidéo proposée à la place d'une pub (GameView.Ads.cs), les éclats du marchand (GameView.AtelierEchoppe.cs), les
+      éclats d'une victoire doublés (GameView.FinObjets.cs), le coffre des défis (GameView.PlaceDuJour.cs), la grille bonus
+      du pass (GameView.Premium.cs) ; qui enchérit : docs/PUBS.md. Pub entre deux grilles arrêtée par « Sans pub », par
+      Premium à vie (Balance.LifetimeHas) et tant que le pass est actif (Economy.InterstitialDue) ;
+    . Play Jeux : View/GameView.Nuage.cs (la partie), View/GameView.Ligue.cs (temps du jour, points, succès), View/PlayJeux.cs
+      (rien ne part sans SignedIn ; connexion tentée au lancement, fenêtre de Google sur un toucher), TesselaJeuxSauvegarde.java
+      (le texte entier de la sauvegarde), TesselaJeuxClassement.java (rangs et scores lus, aucun nom), Core/SaveMerge.cs (la
+      réponse aux statistiques de la copie n'est jamais reprise). SDK play-services-games-v2 22.1.0 ;
+    . pages de Google lues le 30 déc. 2026 : https://support.google.com/googleplay/answer/9130646 (effacer les données d'un
+      jeu, en anglais et en français), https://support.google.com/googleplay/answer/3129346 (connexion automatique),
+      https://developer.android.com/games/pgs/data-collection (ce que le SDK collecte, visibilité du profil ; page du
+      11 déc. 2026), https://developer.android.com/games/pgs/platform-authentication (profil proposé au lancement) ;
+    . mesures : Core/MeasurePlan.cs et docs/ANALYTICS.md ; hors d'Europe la provenance part d'office
+      (Bootstrap/InstallSource.cs, cons12) ; bouton de la carte : consent_yes d'Assets/Resources/i18n/en.json, « Yes, gladly » ;
+    . autorisations : manifeste de l'AAB du 30 déc. 2026 ; notifications demandées seulement après un oui (View/Rappel.cs) ;
+    . achats : Core/Shop.cs (dont premium_vie et pass_six_mois), références des commandes gardées dans la sauvegarde (Orders).
   - durées : Analytics 2 mois (projet Firebase devtycoon-508015, comme Acorn Crew), Crashlytics 90 jours.
   Aucune police, aucun script ni image venus d'ailleurs, aucun traceur.
 -->
@@ -43,7 +62,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<meta name="description" content="Lapilla privacy policy: no account, local save, statistics with your consent in Europe and an opt-out in Settings, ads by Google AdMob.">
+<meta name="description" content="Lapilla privacy policy: save on your device, optional copy with Google Play Games, statistics with your consent in Europe and an opt-out in Settings, ads by Google AdMob.">
 <title>Lapilla — Privacy Policy · Politique de confidentialité</title>
 <style>
 :root{color-scheme:light dark;--bg:#f7f1e8;--fg:#2f2a33;--mute:#6f6676;--accent:#3a5f8c;--line:#e2d8ca;--chip:#fffdf9}
@@ -85,31 +104,47 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <!-- ============================================================== ENGLISH -->
 <section id="en" lang="en">
 <h1>Lapilla — Privacy Policy</h1>
-<p class="date">Effective date: December 22, 2026</p>
+<p class="date">Effective date: December 30, 2026</p>
 <p><strong>Lapilla</strong> (Android package <code>com.goodapps.tessela</code>) is a logic puzzle game published by GoodApps Studio (“we”). This page explains, in plain words, what the game keeps on your device, what it can send, and the choices you have.</p>
 
 <div class="short">
 <h2>In short</h2>
 <ul>
-<li><strong>No account</strong>, no sign-in. Your progress stays <strong>on your device</strong>.</li>
-<li>Gameplay statistics and crash reports are sent to Google Firebase. In the European Economic Area, the UK and Switzerland, <strong>only if you choose “Yes, happy to”</strong>: nothing is sent before you answer, and nothing after “No thanks”. Elsewhere, they are on from the start, without a question. Everywhere, you can switch them off at any time in Settings (“Help improve the game”).</li>
-<li>The game shows <strong>ads from Google AdMob</strong>; for the hint video, <strong>Unity Ads</strong> and, outside Europe, <strong>Liftoff</strong> can also bid through Google. These ad services collect some data on their own, described in section 7.</li>
+<li><strong>No account to create with us.</strong> Your progress is saved <strong>on your device</strong>. If you are signed in to <strong>Google Play Games</strong>, a copy also goes to your Google account, with your daily grid times, weekly points and achievements. Uninstalling the game does not delete that copy; section 1 explains how to delete it.</li>
+<li>Gameplay statistics and crash reports are sent to Google Firebase. In the European Economic Area, the UK and Switzerland, <strong>only if you choose “Yes, gladly”</strong>: nothing is sent before you answer, and nothing after “No thanks”. Elsewhere, they are on from the start, without a question. Everywhere, you can switch them off at any time in Settings (“Help improve the game”).</li>
+<li>The game shows <strong>ads from Google AdMob</strong>. For the videos you choose to watch (for a hint, shards or a bonus grid), <strong>Unity Ads</strong> and, outside Europe, <strong>Liftoff</strong> can also bid through Google. These ad services collect some data on their own, described in section 7.</li>
 <li>Purchases are handled by <strong>Google Play</strong>: we never see your payment details.</li>
 <li>We never ask for your name or email, and we never sell data.</li>
 </ul>
 </div>
 
-<h2>1. What stays on your device</h2>
-<p>The game saves your progress in a file in the app’s private storage: grids solved, puzzles opened, frescoes revealed, hints and shards, the books and items you own, and your answer to the statistics question with the date you gave it (the record of your choice).</p>
-<p>We never receive this file: we have no game server. If your phone’s system backup is turned on, it may keep a copy in your own Google account; we have no access to it. Uninstalling the game, or clearing its data, deletes all of it, including your progress.</p>
+<h2>1. Your progress: on your device, and with Google Play Games if you are signed in</h2>
+<p>The game saves your progress in a file in the app’s private storage: grids solved, puzzles opened, frescoes revealed, times, streak, hints and shards, the books and items you own, the references of your latest purchases, and your answer to the statistics question with the date you gave it (the record of your choice).</p>
+<p>We never receive this file: we have no game server. If your phone’s system backup is turned on, it may keep a copy in your own Google account; we have no access to it. Uninstalling the game, or clearing its data, deletes the file on your device. It does not delete a copy kept in your Google account.</p>
+<p><strong>If you are signed in to Google Play Games</strong>, the game sends to Google, linked to your Play Games profile:</p>
+<ul>
+<li><strong>a copy of your game</strong>: the whole file described above, so that you can find your progress again on another phone;</li>
+<li><strong>your time</strong> on each daily grid you win, and <strong>your points of the week</strong>, for the rankings;</li>
+<li><strong>the achievements</strong> you unlock.</li>
+</ul>
+<p><strong>When you are signed in:</strong> if Play Games signs you in to your games automatically, this happens when the game opens, and Google may offer to create a profile if you have none. Otherwise, it happens when you tap “Save my game with Play Games” in Settings. Without this sign-in, none of the above is sent, and your game stays in the file on your device.</p>
+<p><strong>Who sees it:</strong> Google keeps this data under its own <a href="https://policies.google.com/privacy" rel="noopener noreferrer">privacy policy</a>. We have no server that receives the copy. Other players may see your Play Games name, scores and achievements, depending on the visibility you chose for your profile. Google also states that its Play Games software collects usage and diagnostic data to improve its stability.</p>
+<p><strong>How to delete it:</strong> on <a href="https://play.google.com/games/profile" rel="noopener noreferrer">play.google.com/games/profile</a>, click “Your Data”, then “Delete Play Games Account &amp; Data”. Under “Delete individual game data”, find Lapilla and click “Delete”. These steps come from Google’s help page, read on December 30, 2026, which also gives the steps in the Play Store app: <a href="https://support.google.com/googleplay/answer/9130646?hl=en" rel="noopener noreferrer">Delete your Play Games data or Play Games profile</a>. If you keep playing while signed in, the game sends a new copy: to keep nothing there, uninstall the game or sign out of it in Play Games first.</p>
 
 <h2>2. What is sent when statistics are on</h2>
 <p>In the European Economic Area, the UK and Switzerland (or when the game cannot tell where you are), the game asks “Help us improve the game?” after your first solved grid. Elsewhere, it does not ask: statistics are on from the start, until you switch them off in Settings. To know which applies, the game uses Google’s consent service (the same one that decides whether Google’s ad consent form is needed) and, if Google has not answered yet, the country of your mobile network and SIM card and your phone’s time zone, read on your device and not sent to us. When statistics are on, the game uses three Google services: <strong>Google Analytics for Firebase</strong>, <strong>Firebase Crashlytics</strong> and <strong>Firebase Remote Config</strong>.</p>
 <ul>
-<li><strong>Game events:</strong> a grid started or solved (grid number, which puzzle, time taken), a new puzzle unlocked, the “Our other games” card shown and a game tapped on it, a hint video offered and your answer.</li>
-<li><strong>Where the install came from:</strong> on first launch, Google Play tells the game which link or campaign led to the install (for example a link we shared, or a search on Google Play). This stays on your device and is sent only after “Yes”.</li>
-<li><strong>Events recorded automatically by Firebase:</strong> first launch, start of a session, time spent in the app, app update, uninstall.</li>
-<li><strong>Technical information:</strong> device brand and model, Android version, app version, language, and whether the game is the store version or a test version.</li>
+<li><strong>Grids:</strong> a grid started, solved, left or restarted, and a move undone or redone (grid number, which puzzle, time taken); the first steps in the game, lessons, puzzles unlocked, daily grids and streak, books, frescoes and themes.</li>
+<li><strong>Shards and hints:</strong> how many are earned or spent, how, and how many are left.</li>
+<li><strong>Shop:</strong> offers shown, tapped or declined, and purchases (item, price, currency).</li>
+<li><strong>Ads:</strong> an optional video offered and your answer, an ad that was not available, what an ad you saw earned us, and your answer to Google’s ad consent form with the time it took.</li>
+<li><strong>Coming back:</strong> invitations to the daily grid, parcels shown and opened, the travel map opened, your return the next day, the evening reminder (your answer, switched off, or opened from it), the home screen widget added or removed.</li>
+<li><strong>League and sharing:</strong> the league and your place shown, achievements unlocked, a daily grid shared (never with whom), a streak code used, the Google Play rating window requested, the “Our other games” card shown and a game tapped on it.</li>
+<li><strong>Settings:</strong> Settings opened and choices changed there (sound, vibration, timer, colour patterns, night mode, language), your game saved to or brought back from Play Games, “My stats” and “Contact us” opened.</li>
+<li><strong>Reading comfort:</strong> your phone’s text size, and whether its screen reader is on, to see whether the game suits these players.</li>
+<li><strong>Where the install came from:</strong> on first launch, Google Play tells the game which link or campaign led to the install (for example a link we shared, or a search on Google Play). This stays on your device and is sent only when statistics are on.</li>
+<li><strong>Events recorded automatically by Firebase:</strong> first launch, start of a session, time spent in the app, app update, purchase through Google Play, uninstall.</li>
+<li><strong>Technical information:</strong> device brand and model, Android version, app version, language, time to the first screen, the date of your first day in the game, the group of game settings you received, and whether the game is the store version or a test version.</li>
 <li><strong>Identifiers:</strong> random identifiers created by the app when it is installed (Analytics app instance ID, Crashlytics installation ID, Firebase installation ID). They do not say who you are, and they change if you reinstall the game or clear its data.</li>
 <li><strong>Approximate location:</strong> country and region, estimated by Google from your IP address. For users in the EU, the UK and Switzerland, Google Analytics does not log or store the IP address.</li>
 <li><strong>Crash reports:</strong> the technical trace of the crash, technical information about the device and the app at that moment, and the grid you were on.</li>
@@ -132,29 +167,48 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <ul>
 <li><strong>Analytics:</strong> detailed event data is kept for 2 months, then deleted. Aggregated reports (totals such as “number of players who solved grid 10”) contain no identifier and may be kept longer.</li>
 <li><strong>Crashlytics:</strong> crash reports and their identifiers are kept for 90 days.</li>
+<li><strong>Google Play Games:</strong> what section 1 describes is kept by Google in your account. Neither uninstalling the game nor switching off statistics deletes it; section 1 explains how to do so.</li>
 </ul>
-<p>Because this data contains no name or contact details, we usually cannot tell which data is yours. If you would like us to try to delete it, write to us.</p>
+<p>Because the statistics contain no name or contact details, we usually cannot tell which ones are yours. If you would like us to try to delete them, write to us.</p>
 
 <h2>6. Who processes the statistics, and where</h2>
 <p>Google processes the statistics on our behalf, as a service provider (“data processor”), under the Firebase terms and their data processing and security terms. Data is encrypted in transit (HTTPS) and may be processed in any country where Google has facilities, with the safeguards set out in those terms. For statistics, the ad-related consent signals are always sent as refused. We do not share this data with anyone else.</p>
 <p>More: <a href="https://firebase.google.com/support/privacy" rel="noopener noreferrer">Privacy and Security in Firebase</a> · <a href="https://policies.google.com/privacy" rel="noopener noreferrer">Google Privacy Policy</a></p>
 
 <h2>7. Ads</h2>
-<p>Lapilla shows ads served by <strong>Google AdMob</strong>: sometimes between two grids, and a video you can choose to watch for a hint. For that video, AdMob runs an auction in which two other ad networks can also bid, through Google’s mediation: <strong>Unity Ads</strong> (Unity Technologies) and <strong>Liftoff</strong> (Liftoff Mobile, formerly Vungle). Liftoff only bids outside the European Economic Area, the UK and Switzerland. The winning ad is shown at the same moment. The ads between two grids come from Google only. There are no other ad networks. Your answer to our statistics question does not change the ads.</p>
+<p>Lapilla shows ads served by <strong>Google AdMob</strong>, in two ways.</p>
+<p><strong>Between two grids</strong>, an ad sometimes appears, as an image or a video. These ads come from Google only.</p>
+<p><strong>Videos you choose to watch</strong>, never started without your tap:</p>
+<ul>
+<li>for a hint, during a grid;</li>
+<li>for a hint, offered between two grids in place of an ad;</li>
+<li>for the merchant’s gift of shards, in the shop or the gecko’s wardrobe;</li>
+<li>to double the shards of a win;</li>
+<li>to open the chest of the daily challenges;</li>
+<li>to open a bonus grid of the monthly pass without subscribing.</li>
+</ul>
+<p>For all these videos, AdMob runs an auction in which two other ad networks can also bid, through Google’s mediation: <strong>Unity Ads</strong> (Unity Technologies) and <strong>Liftoff</strong> (Liftoff Mobile, formerly Vungle). Liftoff only bids outside the European Economic Area, the UK and Switzerland. The winning ad is the one you see. There are no other ad networks. Your answer to our statistics question does not change the ads.</p>
 <ul>
 <li>In the European Economic Area, the UK and Switzerland, a consent form from Google appears before any ad is requested. Your choices there decide whether ads may be personalized. Your answer reaches Unity Ads through the signal of Google’s form, and the game also passes it to Unity Ads directly: if you refuse, it can only bid with ads that are not based on your interests. Your answer reaches Liftoff through the same form, in the industry’s standard consent signal (IAB TCF): unless you accept Liftoff there, it may not use your data to tailor ads to your interests. You can change your choices at any time with “Ad choices” in Settings.</li>
 <li>To show ads, measure them and prevent fraud, the Google Mobile Ads SDK collects on its own: your IP address, the advertising ID of your device and the app set ID, your interactions with the ads, and diagnostic and device information. Google acts as an independent controller for this data. See <a href="https://policies.google.com/technologies/partner-sites" rel="noopener noreferrer">How Google uses information from apps that use its services</a>.</li>
 <li>Once the ad service has started (after Google’s form, where it applies), the Unity Ads SDK also collects on its own (its own list for Google Play, read on December 8, 2026): your IP address, which gives an approximate location; device data and identifiers (advertising ID, app set ID, an identifier of its own); diagnostics about ad loading; how you interact with its ads and with the app; and it also lists purchase history in its declaration. The game never gives it your name, email or phone number. Unity uses this data to show, measure and analyse ads and to prevent fraud, under its own privacy policy (<a href="https://unity.com/legal/game-player-and-app-user-privacy-policy" rel="noopener noreferrer">Unity Game Player and App User Privacy Policy</a>). Unity Ads states that it encrypts this data in transit.</li>
-<li>Outside Europe, when the game asks for a hint video, the Liftoff SDK also receives on its own (its privacy policy effective June 2026, read on December 15, 2026): your <strong>IP address</strong> and the approximate location it reveals (country, region), <strong>identifiers</strong> (advertising ID, Android ID), <strong>device data</strong> (make, model, Android version, language, mobile carrier, connection speed), usage data and how you <strong>interact with its ads</strong> (which ads are shown, taps). The game has no location permission and never gives it your name, email or phone number. Liftoff uses this data to show and measure ads and, if you accept it or outside the places where Google’s form appears, to tailor ads to your interests, under its own privacy policy (<a href="https://liftoff.ai/privacy-policy/" rel="noopener noreferrer">Liftoff</a>). It keeps data about players in pseudonymised form for 30 days, then deletes it from its active database (its backups are kept longer), and may process it outside the EU, in its data centres in the United States, Singapore and Japan, with the European Commission’s standard contractual clauses.</li>
+<li>Outside Europe, when the game loads one of the videos you can choose to watch, the Liftoff SDK also receives on its own (its privacy policy effective June 2026, read on December 15, 2026): your <strong>IP address</strong> and the approximate location it reveals (country, region), <strong>identifiers</strong> (advertising ID, Android ID), <strong>device data</strong> (make, model, Android version, language, mobile carrier, connection speed), usage data and how you <strong>interact with its ads</strong> (which ads are shown, taps). The game has no location permission and never gives it your name, email or phone number. Liftoff uses this data to show and measure ads and, if you accept it or outside the places where Google’s form appears, to tailor ads to your interests, under its own privacy policy (<a href="https://liftoff.ai/privacy-policy/" rel="noopener noreferrer">Liftoff</a>). It keeps data about players in pseudonymised form for 30 days, then deletes it from its active database (its backups are kept longer), and may process it outside the EU, in its data centres in the United States, Singapore and Japan, with the European Commission’s standard contractual clauses.</li>
 <li>You can reset or delete your advertising ID in your phone’s settings (Google &gt; Ads).</li>
-<li>Buying “No ads” stops the ads between grids.</li>
+<li>“No ads”, Lifetime Premium and an active monthly pass stop the ads between grids. The videos you choose to watch remain available.</li>
 </ul>
 
 <h2>8. Purchases</h2>
-<p>Hints, books of larger grids, “No ads” and the monthly pass are sold through <strong>Google Play</strong>. Google handles the payment; we never see or keep your card or payment details. The game only receives from Google Play which item was bought, so it can give it to you and restore it later. The monthly pass is a subscription that you manage and cancel in Google Play.</p>
+<p>Hints, books of larger grids, “No ads”, Lifetime Premium and the monthly pass (by the month or for six months) are sold through <strong>Google Play</strong>. Google handles the payment; we never see or keep your card or payment details. The game only receives from Google Play which item was bought, its price and currency, and a purchase reference, so it can give it to you once and restore it later. The monthly pass is a subscription that you manage and cancel in Google Play.</p>
 
 <h2>9. Permissions</h2>
-<p>The game uses the internet (ads, purchases, and statistics, see section 2), vibration, and the advertising ID (for ads). It does not access your contacts, files, photos, location, microphone or camera.</p>
+<ul>
+<li><strong>Internet and network state:</strong> ads, purchases, Google Play Games (section 1) and statistics (section 2).</li>
+<li><strong>Notifications:</strong> only for the evening reminder. The game first asks whether you want it; Android’s own request (Android 13 and later) appears only if you say yes. The reminder is prepared on your phone, without any server, and you can switch it off in Settings.</li>
+<li><strong>Advertising ID and Android’s ad services:</strong> for ads (section 7).</li>
+<li><strong>Google Play purchases</strong> and <strong>where the install came from</strong> (sections 8 and 2).</li>
+<li><strong>Vibration</strong>, and the technical permissions that Google’s and the ad networks’ software needs to run.</li>
+</ul>
+<p>The game does not access your contacts, files, photos, location, microphone or camera.</p>
 
 <h2>10. Children</h2>
 <p>Lapilla is not designed for children under 13, and we do not knowingly collect personal data from children. The game never asks for an age or a name. If you believe a child’s data has been sent, write to us.</p>
@@ -172,31 +226,47 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <!-- ============================================================== FRANÇAIS -->
 <section id="fr" lang="fr">
 <h1>Lapilla — Politique de confidentialité</h1>
-<p class="date">Date d’effet : 22 décembre 2026</p>
+<p class="date">Date d’effet : 30 décembre 2026</p>
 <p><strong>Lapilla</strong> (paquet Android <code>com.goodapps.tessela</code>) est un jeu de logique publié par GoodApps Studio (« nous »). Cette page explique simplement ce que le jeu garde sur votre appareil, ce qu’il peut envoyer, et les choix que vous avez.</p>
 
 <div class="short">
 <h2>L’essentiel</h2>
 <ul>
-<li><strong>Aucun compte</strong>, aucune connexion. Votre progression reste <strong>sur votre appareil</strong>.</li>
+<li><strong>Aucun compte à créer chez nous.</strong> Votre progression est sauvegardée <strong>sur votre appareil</strong>. Si vous êtes connecté à <strong>Google Play Jeux</strong>, une copie va aussi sur votre compte Google, avec vos temps des grilles du jour, vos points de la semaine et vos succès. Désinstaller le jeu n’efface pas cette copie ; la section 1 explique comment l’effacer.</li>
 <li>Les statistiques de jeu et les rapports de plantage partent vers Google Firebase. Dans l’Espace économique européen, au Royaume-Uni et en Suisse, <strong>seulement si vous choisissez « Oui, volontiers »</strong> : rien ne part avant votre réponse, rien après « Non merci ». Ailleurs, elles sont actives dès le départ, sans question. Partout, vous pouvez les couper à tout moment dans les Réglages (« Aider à améliorer le jeu »).</li>
-<li>Le jeu affiche des <strong>publicités de Google AdMob</strong> ; pour la vidéo d’indice, <strong>Unity Ads</strong> et, hors d’Europe, <strong>Liftoff</strong> peuvent aussi enchérir par Google. Ces services publicitaires collectent eux-mêmes certaines données, décrites à la section 7.</li>
+<li>Le jeu affiche des <strong>publicités de Google AdMob</strong>. Pour les vidéos que vous choisissez de regarder (contre un indice, des éclats ou une grille bonus), <strong>Unity Ads</strong> et, hors d’Europe, <strong>Liftoff</strong> peuvent aussi enchérir par Google. Ces services publicitaires collectent eux-mêmes certaines données, décrites à la section 7.</li>
 <li>Les achats passent par <strong>Google Play</strong> : nous ne voyons jamais vos données de paiement.</li>
 <li>Nous ne demandons jamais votre nom ni votre e-mail, et nous ne vendons aucune donnée.</li>
 </ul>
 </div>
 
-<h2>1. Ce qui reste sur votre appareil</h2>
-<p>Le jeu sauvegarde votre progression dans un fichier du stockage privé de l’appli : grilles résolues, puzzles ouverts, fresques révélées, indices et éclats, recueils et articles possédés, et votre réponse à la question des statistiques avec sa date (la trace de votre choix).</p>
-<p>Nous ne recevons jamais ce fichier : nous n’avons aucun serveur de jeu. Si la sauvegarde système de votre téléphone est activée, elle peut en garder une copie dans votre propre compte Google ; nous n’y avons pas accès. Désinstaller le jeu, ou effacer ses données, supprime tout, progression comprise.</p>
+<h2>1. Votre partie : sur votre appareil, et chez Google Play Jeux si vous êtes connecté</h2>
+<p>Le jeu sauvegarde votre progression dans un fichier du stockage privé de l’appli : grilles résolues, puzzles ouverts, fresques révélées, temps, série, indices et éclats, recueils et articles possédés, références de vos derniers achats, et votre réponse à la question des statistiques avec sa date (la trace de votre choix).</p>
+<p>Nous ne recevons jamais ce fichier : nous n’avons aucun serveur de jeu. Si la sauvegarde système de votre téléphone est activée, elle peut en garder une copie dans votre propre compte Google ; nous n’y avons pas accès. Désinstaller le jeu, ou effacer ses données, supprime le fichier de votre appareil. Cela n’efface pas une copie gardée dans votre compte Google.</p>
+<p><strong>Si vous êtes connecté à Google Play Jeux</strong>, le jeu envoie à Google, rattachés à votre profil Play Jeux :</p>
+<ul>
+<li><strong>une copie de votre partie</strong> : tout le fichier décrit ci-dessus, pour retrouver votre progression sur un autre téléphone ;</li>
+<li><strong>votre temps</strong> sur chaque grille du jour gagnée et <strong>vos points de la semaine</strong>, pour les classements ;</li>
+<li><strong>les succès</strong> que vous débloquez.</li>
+</ul>
+<p><strong>Quand vous êtes connecté :</strong> si Play Jeux vous connecte automatiquement à vos jeux, cela se fait à l’ouverture du jeu, et Google peut proposer de créer un profil si vous n’en avez pas. Sinon, cela se fait quand vous touchez « Garder ma partie sur Play Jeux » dans les Réglages. Sans cette connexion, rien de ce qui précède ne part, et votre partie reste dans le fichier de votre appareil.</p>
+<p><strong>Qui voit ces données :</strong> Google les garde selon ses propres <a href="https://policies.google.com/privacy?hl=fr" rel="noopener noreferrer">règles de confidentialité</a>. Nous n’avons aucun serveur qui reçoive la copie. Les autres joueurs peuvent voir votre nom Play Jeux, vos scores et vos succès, selon la visibilité que vous avez choisie pour votre profil. Google indique aussi que son logiciel Play Jeux collecte des données d’usage et de diagnostic pour améliorer sa stabilité.</p>
+<p><strong>Comment les effacer :</strong> sur <a href="https://play.google.com/games/profile" rel="noopener noreferrer">play.google.com/games/profile</a>, cliquez sur « Vos données », puis sur « Supprimer le compte Play Games et les données ». Sous « Supprimer les données d’un jeu », cherchez Lapilla et cliquez sur « Supprimer ». Ces étapes viennent de la page d’aide de Google, lue le 30 décembre 2026, qui donne aussi celles de l’appli Play Store : <a href="https://support.google.com/googleplay/answer/9130646?hl=fr" rel="noopener noreferrer">Supprimer vos données ou votre profil Play Games</a>. Si vous continuez à jouer en étant connecté, le jeu envoie une nouvelle copie : pour ne rien y garder, désinstallez d’abord le jeu ou déconnectez-le de Play Jeux.</p>
 
 <h2>2. Ce qui part quand les statistiques sont actives</h2>
 <p>Dans l’Espace économique européen, au Royaume-Uni et en Suisse (ou quand le jeu ne peut pas savoir où vous êtes), le jeu demande « Nous aider à améliorer le jeu ? » après votre première grille résolue. Ailleurs, il ne demande rien : les statistiques sont actives dès le départ, jusqu’à ce que vous les coupiez dans les Réglages. Pour savoir quel cas s’applique, le jeu utilise le service de consentement de Google (celui qui décide si le formulaire publicitaire de Google est dû) et, tant que Google n’a pas répondu, le pays de votre réseau mobile et de votre carte SIM et le fuseau horaire du téléphone, lus sur l’appareil et jamais envoyés. Quand les statistiques sont actives, le jeu utilise trois services de Google : <strong>Google Analytics pour Firebase</strong>, <strong>Firebase Crashlytics</strong> et <strong>Firebase Remote Config</strong>.</p>
 <ul>
-<li><strong>Événements de jeu :</strong> une grille commencée ou résolue (numéro de grille, puzzle, temps mis), un nouveau puzzle ouvert, la carte « Nos autres jeux » affichée et un jeu touché dessus, une vidéo d’indice proposée et votre réponse.</li>
-<li><strong>La provenance de l’installation :</strong> à la première ouverture, Google Play indique au jeu quel lien ou quelle campagne a mené à l’installation (par exemple un lien que nous avons partagé, ou une recherche sur Google Play). Elle reste sur votre appareil et ne part qu’après « Oui ».</li>
-<li><strong>Événements enregistrés automatiquement par Firebase :</strong> première ouverture, début de session, temps passé dans l’appli, mise à jour de l’appli, désinstallation.</li>
-<li><strong>Informations techniques :</strong> marque et modèle de l’appareil, version d’Android, version de l’appli, langue, et s’il s’agit de la version du store ou d’une version de test.</li>
+<li><strong>Grilles :</strong> une grille commencée, résolue, quittée ou recommencée, et un coup annulé ou rétabli (numéro de grille, puzzle, temps mis) ; les premiers pas dans le jeu, les leçons, les puzzles ouverts, les grilles du jour et la série, les recueils, les fresques et les thèmes.</li>
+<li><strong>Éclats et indices :</strong> combien sont gagnés ou dépensés, comment, et combien il en reste.</li>
+<li><strong>Boutique :</strong> les offres vues, touchées ou refusées, et les achats (article, prix, devise).</li>
+<li><strong>Publicités :</strong> une vidéo au choix proposée et votre réponse, une publicité qui n’était pas disponible, ce qu’une publicité vue nous a rapporté, et votre réponse au formulaire publicitaire de Google avec le temps mis à répondre.</li>
+<li><strong>Retour dans le jeu :</strong> les invitations à la grille du jour, les colis montrés et ouverts, la carte du voyage ouverte, votre retour le lendemain, le rappel du soir (votre réponse, coupé, ou jeu ouvert depuis le rappel), le widget de l’écran d’accueil posé ou retiré.</li>
+<li><strong>Ligue et partage :</strong> la ligue et votre place affichées, les succès débloqués, une grille du jour partagée (jamais avec qui), un code de série utilisé, la fenêtre de note de Google Play demandée, la carte « Nos autres jeux » affichée et un jeu touché dessus.</li>
+<li><strong>Réglages :</strong> les Réglages ouverts et les choix changés (son, vibration, chrono, motifs des couleurs, mode nuit, langue), votre partie gardée sur Play Jeux ou revenue de là, « Mes statistiques » et « Nous écrire » ouverts.</li>
+<li><strong>Confort de lecture :</strong> la taille du texte de votre téléphone, et si son lecteur d’écran est allumé, pour voir si le jeu convient à ces joueurs.</li>
+<li><strong>La provenance de l’installation :</strong> à la première ouverture, Google Play indique au jeu quel lien ou quelle campagne a mené à l’installation (par exemple un lien que nous avons partagé, ou une recherche sur Google Play). Elle reste sur votre appareil et ne part que quand les statistiques sont actives.</li>
+<li><strong>Événements enregistrés automatiquement par Firebase :</strong> première ouverture, début de session, temps passé dans l’appli, mise à jour de l’appli, achat par Google Play, désinstallation.</li>
+<li><strong>Informations techniques :</strong> marque et modèle de l’appareil, version d’Android, version de l’appli, langue, temps jusqu’au premier écran, date de votre premier jour dans le jeu, groupe de réglages du jeu reçu, et s’il s’agit de la version du store ou d’une version de test.</li>
 <li><strong>Identifiants :</strong> des identifiants aléatoires créés par l’appli à l’installation (identifiant d’instance Analytics, identifiant d’installation Crashlytics, identifiant d’installation Firebase). Ils ne disent pas qui vous êtes et changent si vous réinstallez le jeu ou effacez ses données.</li>
 <li><strong>Localisation approximative :</strong> pays et région, estimés par Google à partir de votre adresse IP. Pour les utilisateurs de l’UE, du Royaume-Uni et de la Suisse, Google Analytics n’enregistre ni ne conserve l’adresse IP.</li>
 <li><strong>Rapports de plantage :</strong> la trace technique du plantage, des informations techniques sur l’appareil et l’appli à ce moment, et la grille en cours.</li>
@@ -219,29 +289,48 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <ul>
 <li><strong>Analytics :</strong> les événements détaillés sont gardés 2 mois, puis effacés. Les rapports agrégés (des totaux comme « nombre de joueurs qui ont résolu la grille 10 ») ne contiennent aucun identifiant et peuvent être gardés plus longtemps.</li>
 <li><strong>Crashlytics :</strong> les rapports de plantage et leurs identifiants sont gardés 90 jours.</li>
+<li><strong>Google Play Jeux :</strong> ce que décrit la section 1 est gardé par Google sur votre compte. Ni désinstaller le jeu ni couper les statistiques ne l’efface ; la section 1 explique comment faire.</li>
 </ul>
-<p>Ces données ne contenant ni nom ni coordonnées, nous ne pouvons en général pas savoir lesquelles sont les vôtres. Si vous voulez que nous essayions de les effacer, écrivez-nous.</p>
+<p>Les statistiques ne contenant ni nom ni coordonnées, nous ne pouvons en général pas savoir lesquelles sont les vôtres. Si vous voulez que nous essayions de les effacer, écrivez-nous.</p>
 
 <h2>6. Qui traite les statistiques, et où</h2>
 <p>Google traite les statistiques pour notre compte, comme prestataire (« sous-traitant »), selon les conditions de Firebase et leurs conditions de traitement et de sécurité des données. Les données sont chiffrées pendant le transfert (HTTPS) et peuvent être traitées dans tout pays où Google a des installations, avec les garanties prévues par ces conditions. Pour les statistiques, les signaux de consentement liés à la publicité sont toujours envoyés comme refusés. Nous ne partageons ces données avec personne d’autre.</p>
 <p>Pour en savoir plus : <a href="https://firebase.google.com/support/privacy?hl=fr" rel="noopener noreferrer">Confidentialité et sécurité dans Firebase</a> · <a href="https://policies.google.com/privacy?hl=fr" rel="noopener noreferrer">Règles de confidentialité de Google</a></p>
 
 <h2>7. Publicités</h2>
-<p>Lapilla affiche des publicités servies par <strong>Google AdMob</strong> : parfois entre deux grilles, et une vidéo que vous pouvez choisir de regarder contre un indice. Pour cette vidéo, AdMob organise une enchère où deux autres régies peuvent aussi enchérir, par la médiation de Google : <strong>Unity Ads</strong> (Unity Technologies) et <strong>Liftoff</strong> (Liftoff Mobile, anciennement Vungle). Liftoff n’enchérit qu’en dehors de l’Espace économique européen, du Royaume-Uni et de la Suisse. La publicité retenue s’affiche au même moment. Les publicités entre deux grilles viennent de Google seul. Il n’y a aucune autre régie. Votre réponse à notre question sur les statistiques ne change pas les publicités.</p>
+<p>Lapilla affiche des publicités servies par <strong>Google AdMob</strong>, de deux façons.</p>
+<p><strong>Entre deux grilles</strong>, une publicité s’affiche parfois, en image ou en vidéo. Ces publicités viennent de Google seul.</p>
+<p><strong>Les vidéos que vous choisissez de regarder</strong>, jamais lancées sans que vous touchiez le bouton :</p>
+<ul>
+<li>contre un indice, pendant une grille ;</li>
+<li>contre un indice, proposée entre deux grilles à la place d’une publicité ;</li>
+<li>contre le cadeau d’éclats du marchand, dans la boutique ou la garde-robe du gecko ;</li>
+<li>pour doubler les éclats d’une victoire ;</li>
+<li>pour ouvrir le coffre des défis du jour ;</li>
+<li>pour ouvrir une grille bonus du pass du mois sans vous abonner.</li>
+</ul>
+<p>Pour toutes ces vidéos, AdMob organise une enchère où deux autres régies peuvent aussi enchérir, par la médiation de Google : <strong>Unity Ads</strong> (Unity Technologies) et <strong>Liftoff</strong> (Liftoff Mobile, anciennement Vungle). Liftoff n’enchérit qu’en dehors de l’Espace économique européen, du Royaume-Uni et de la Suisse. La publicité retenue est celle que vous voyez. Il n’y a aucune autre régie. Votre réponse à notre question sur les statistiques ne change pas les publicités.</p>
 <ul>
 <li>Dans l’Espace économique européen, au Royaume-Uni et en Suisse, un formulaire de consentement de Google s’affiche avant toute demande de publicité. Vos choix y décident si les publicités peuvent être personnalisées. Votre réponse parvient à Unity Ads par le signal du formulaire de Google, et le jeu la lui transmet aussi directement : si vous refusez, elle ne peut enchérir qu’avec des publicités qui ne reposent pas sur vos centres d’intérêt. Votre réponse parvient à Liftoff par le même formulaire, dans le signal de consentement standard du secteur (IAB TCF) : sauf si vous y acceptez Liftoff, elle ne peut pas se servir de vos données pour adapter les publicités à vos centres d’intérêt. Vous pouvez changer vos choix à tout moment avec « Choix des pubs » dans les Réglages.</li>
 <li>Pour afficher les publicités, les mesurer et lutter contre la fraude, le SDK Google Mobile Ads collecte lui-même : votre adresse IP, l’identifiant publicitaire de l’appareil et l’identifiant du groupe d’applications (app set ID), vos interactions avec les publicités, et des informations de diagnostic et sur l’appareil. Google en est responsable de traitement indépendant. Voir <a href="https://policies.google.com/technologies/partner-sites?hl=fr" rel="noopener noreferrer">Comment Google utilise les informations des applis qui utilisent ses services</a>.</li>
 <li>Une fois le service publicitaire lancé (après le formulaire de Google, là où il s’applique), le SDK Unity Ads collecte lui aussi de lui-même (sa propre liste pour Google Play, relue le 8 décembre 2026) : votre adresse IP, qui donne une position approximative ; des données et des identifiants de l’appareil (identifiant publicitaire, app set ID, un identifiant à lui) ; des diagnostics sur le chargement des publicités ; vos interactions avec ses publicités et avec l’appli ; et sa déclaration cite aussi l’historique d’achats. Le jeu ne lui donne jamais votre nom, votre e-mail ni votre numéro de téléphone. Unity s’en sert pour afficher, mesurer et analyser les publicités et lutter contre la fraude, selon sa propre politique de confidentialité (<a href="https://unity.com/legal/game-player-and-app-user-privacy-policy" rel="noopener noreferrer">politique de confidentialité de Unity pour les joueurs et les utilisateurs d’applis</a>). Unity Ads indique chiffrer ces données pendant le transfert.</li>
-<li>Hors d’Europe, quand le jeu demande une vidéo d’indice, le SDK Liftoff reçoit lui aussi de lui-même (sa politique de confidentialité en vigueur depuis juin 2026, relue le 15 décembre 2026) : votre <strong>adresse IP</strong> et la position approximative qu’elle donne (pays, région), des <strong>identifiants</strong> (identifiant publicitaire, identifiant Android), des <strong>données de l’appareil</strong> (marque, modèle, version d’Android, langue, opérateur, débit), des données d’usage et vos <strong>interactions avec ses publicités</strong> (publicités montrées, touchers). Le jeu n’a pas accès à votre position et ne lui donne jamais votre nom, votre e-mail ni votre numéro de téléphone. Liftoff s’en sert pour afficher et mesurer les publicités et, si vous l’acceptez ou hors des endroits où le formulaire de Google s’affiche, adapter les publicités à vos centres d’intérêt, selon sa propre politique de confidentialité (<a href="https://liftoff.ai/privacy-policy/" rel="noopener noreferrer">Liftoff</a>). Elle garde les données des joueurs 30 jours sous une forme pseudonymisée, puis les efface de sa base active (ses sauvegardes sont gardées plus longtemps), et peut les traiter hors de l’UE, dans ses centres de données aux États-Unis, à Singapour et au Japon, avec les clauses contractuelles types de la Commission européenne.</li>
+<li>Hors d’Europe, quand le jeu charge une des vidéos que vous pouvez choisir de regarder, le SDK Liftoff reçoit lui aussi de lui-même (sa politique de confidentialité en vigueur depuis juin 2026, relue le 15 décembre 2026) : votre <strong>adresse IP</strong> et la position approximative qu’elle donne (pays, région), des <strong>identifiants</strong> (identifiant publicitaire, identifiant Android), des <strong>données de l’appareil</strong> (marque, modèle, version d’Android, langue, opérateur, débit), des données d’usage et vos <strong>interactions avec ses publicités</strong> (publicités montrées, touchers). Le jeu n’a pas accès à votre position et ne lui donne jamais votre nom, votre e-mail ni votre numéro de téléphone. Liftoff s’en sert pour afficher et mesurer les publicités et, si vous l’acceptez ou hors des endroits où le formulaire de Google s’affiche, adapter les publicités à vos centres d’intérêt, selon sa propre politique de confidentialité (<a href="https://liftoff.ai/privacy-policy/" rel="noopener noreferrer">Liftoff</a>). Elle garde les données des joueurs 30 jours sous une forme pseudonymisée, puis les efface de sa base active (ses sauvegardes sont gardées plus longtemps), et peut les traiter hors de l’UE, dans ses centres de données aux États-Unis, à Singapour et au Japon, avec les clauses contractuelles types de la Commission européenne.</li>
 <li>Vous pouvez réinitialiser ou supprimer votre identifiant publicitaire dans les paramètres du téléphone (Google &gt; Annonces).</li>
-<li>L’achat « Sans pub » arrête les publicités entre deux grilles.</li>
+<li>« Sans pub », Premium à vie et un pass du mois actif arrêtent les publicités entre deux grilles. Les vidéos que vous choisissez de regarder restent proposées.</li>
 </ul>
 
 <h2>8. Achats</h2>
-<p>Les indices, les recueils de grandes grilles, « Sans pub » et le pass du mois sont vendus par <strong>Google Play</strong>. Google gère le paiement ; nous ne voyons ni ne gardons jamais votre carte ou vos données de paiement. Le jeu reçoit seulement de Google Play l’article acheté, pour vous le donner et le restaurer plus tard. Le pass du mois est un abonnement que vous gérez et résiliez dans Google Play.</p>
+<p>Les indices, les recueils de grandes grilles, « Sans pub », Premium à vie et le pass du mois (au mois ou pour six mois) sont vendus par <strong>Google Play</strong>. Google gère le paiement ; nous ne voyons ni ne gardons jamais votre carte ou vos données de paiement. Le jeu reçoit seulement de Google Play l’article acheté, son prix et sa devise, et une référence d’achat, pour vous le donner une seule fois et le restaurer plus tard. Le pass du mois est un abonnement que vous gérez et résiliez dans Google Play.</p>
 
 <h2>9. Autorisations</h2>
-<p>Le jeu utilise internet (publicités, achats, et statistiques, voir la section 2), la vibration, et l’identifiant publicitaire (pour les publicités). Il n’accède ni à vos contacts, ni à vos fichiers, photos, position, micro ou appareil photo.</p>
+<ul>
+<li><strong>Internet et état du réseau :</strong> publicités, achats, Google Play Jeux (section 1) et statistiques (section 2).</li>
+<li><strong>Notifications :</strong> seulement pour le rappel du soir. Le jeu vous demande d’abord si vous le voulez ; la demande d’Android (Android 13 et plus) ne s’affiche que si vous dites oui. Le rappel est préparé sur votre téléphone, sans aucun serveur, et se coupe dans les Réglages.</li>
+<li><strong>Identifiant publicitaire et services publicitaires d’Android :</strong> pour les publicités (section 7).</li>
+<li><strong>Achats Google Play</strong> et <strong>provenance de l’installation</strong> (sections 8 et 2).</li>
+<li><strong>Vibration</strong>, et les autorisations techniques dont les logiciels de Google et des régies ont besoin pour marcher.</li>
+</ul>
+<p>Le jeu n’accède ni à vos contacts, ni à vos fichiers, photos, position, micro ou appareil photo.</p>
 
 <h2>10. Enfants</h2>
 <p>Lapilla n’est pas conçu pour les enfants de moins de 13 ans, et nous ne collectons pas sciemment de données personnelles d’enfants. Le jeu ne demande jamais d’âge ni de nom. Si vous pensez que des données d’un enfant ont été envoyées, écrivez-nous.</p>
@@ -258,7 +347,7 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 
 </main>
 <footer>
-<p>Lapilla · <code>com.goodapps.tessela</code> · GoodApps Studio · 2026-11-26</p>
+<p>Lapilla · <code>com.goodapps.tessela</code> · GoodApps Studio · 2026-12-30</p>
 </footer>
 <script>
 (function () {
