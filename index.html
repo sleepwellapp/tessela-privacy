@@ -52,6 +52,8 @@
     . mesures : Core/MeasurePlan.cs et docs/ANALYTICS.md ; hors d'Europe la provenance part d'office
       (Bootstrap/InstallSource.cs, cons12) ; bouton de la carte : consent_yes d'Assets/Resources/i18n/en.json, « Yes, gladly » ;
     . autorisations : manifeste de l'AAB du 30 déc. 2026 ; notifications demandées seulement après un oui (View/Rappel.cs) ;
+    . effacement sur demande par e-mail (§12) : réponse « Oui » du fondateur le 30 déc. 2026, portée dans la Play Console avec
+      l'adresse de cette page ; attentes de Google : https://support.google.com/googleplay/android-developer/answer/10787469 ;
     . achats : Core/Shop.cs (dont premium_vie et pass_six_mois), références des commandes gardées dans la sauvegarde (Orders).
   - durées : Analytics 2 mois (projet Firebase devtycoon-508015, comme Acorn Crew), Crashlytics 90 jours.
   Aucune police, aucun script ni image venus d'ailleurs, aucun traceur.
@@ -111,6 +113,7 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <h2>In short</h2>
 <ul>
 <li><strong>No account to create with us.</strong> Your progress is saved <strong>on your device</strong>. If you are signed in to <strong>Google Play Games</strong>, a copy also goes to your Google account, with your daily grid times, weekly points and achievements. Uninstalling the game does not delete that copy; section 1 explains how to delete it.</li>
+<li><strong>You can ask us to delete your data</strong> by email: section 12 explains how.</li>
 <li>Gameplay statistics and crash reports are sent to Google Firebase. In the European Economic Area, the UK and Switzerland, <strong>only if you choose “Yes, gladly”</strong>: nothing is sent before you answer, and nothing after “No thanks”. Elsewhere, they are on from the start, without a question. Everywhere, you can switch them off at any time in Settings (“Help improve the game”).</li>
 <li>The game shows <strong>ads from Google AdMob</strong>. For the videos you choose to watch (for a hint, shards or a bonus grid), <strong>Unity Ads</strong> and, outside Europe, <strong>Liftoff</strong> can also bid through Google. These ad services collect some data on their own, described in section 7.</li>
 <li>Purchases are handled by <strong>Google Play</strong>: we never see your payment details.</li>
@@ -169,7 +172,7 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <li><strong>Crashlytics:</strong> crash reports and their identifiers are kept for 90 days.</li>
 <li><strong>Google Play Games:</strong> what section 1 describes is kept by Google in your account. Neither uninstalling the game nor switching off statistics deletes it; section 1 explains how to do so.</li>
 </ul>
-<p>Because the statistics contain no name or contact details, we usually cannot tell which ones are yours. If you would like us to try to delete them, write to us.</p>
+<p>Because the statistics contain no name or contact details, we usually cannot tell which ones are yours. If you would like us to try to delete them, section 12 explains how to ask.</p>
 
 <h2>6. Who processes the statistics, and where</h2>
 <p>Google processes the statistics on our behalf, as a service provider (“data processor”), under the Firebase terms and their data processing and security terms. Data is encrypted in transit (HTTPS) and may be processed in any country where Google has facilities, with the safeguards set out in those terms. For statistics, the ad-related consent signals are always sent as refused. We do not share this data with anyone else.</p>
@@ -216,7 +219,16 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <h2>11. Your rights</h2>
 <p>Depending on where you live (for example under the GDPR in Europe), you can ask to access, correct or delete your data, or object to its use, and withdraw your consent at any time. You can also complain to your data protection authority (in France, the CNIL).</p>
 
-<h2>12. Changes</h2>
+<h2>12. How to ask for your data to be deleted</h2>
+<p><strong>Write to GoodApps Studio</strong> at <a href="mailto:crescoapps@gmail.com">crescoapps@gmail.com</a>, with “Lapilla: delete my data” as the subject. Tell us your country, your phone model and roughly when you installed the game: this can help us look for your statistics.</p>
+<ul>
+<li><strong>What we delete:</strong> the statistics and crash reports we can recognise as yours. They contain no name or contact details, so we often cannot find them. In that case, they are deleted without any request: after 2 months for detailed statistics, 90 days for crash reports.</li>
+<li><strong>What is kept:</strong> aggregated totals, which contain no identifier.</li>
+<li><strong>What you delete yourself:</strong> the copy kept by Google Play Games, with the steps in section 1, and the file on your phone, by uninstalling the game or clearing its data.</li>
+<li><strong>What others hold:</strong> data collected by the ad services is covered by their own policies (section 7), and your purchases are kept by Google Play.</li>
+</ul>
+
+<h2>13. Changes</h2>
 <p>If this policy changes, we will update this page and the date at the top.</p>
 
 <h2>Contact</h2>
@@ -233,6 +245,7 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <h2>L’essentiel</h2>
 <ul>
 <li><strong>Aucun compte à créer chez nous.</strong> Votre progression est sauvegardée <strong>sur votre appareil</strong>. Si vous êtes connecté à <strong>Google Play Jeux</strong>, une copie va aussi sur votre compte Google, avec vos temps des grilles du jour, vos points de la semaine et vos succès. Désinstaller le jeu n’efface pas cette copie ; la section 1 explique comment l’effacer.</li>
+<li><strong>Vous pouvez nous demander d’effacer vos données</strong> par e-mail : la section 12 explique comment.</li>
 <li>Les statistiques de jeu et les rapports de plantage partent vers Google Firebase. Dans l’Espace économique européen, au Royaume-Uni et en Suisse, <strong>seulement si vous choisissez « Oui, volontiers »</strong> : rien ne part avant votre réponse, rien après « Non merci ». Ailleurs, elles sont actives dès le départ, sans question. Partout, vous pouvez les couper à tout moment dans les Réglages (« Aider à améliorer le jeu »).</li>
 <li>Le jeu affiche des <strong>publicités de Google AdMob</strong>. Pour les vidéos que vous choisissez de regarder (contre un indice, des éclats ou une grille bonus), <strong>Unity Ads</strong> et, hors d’Europe, <strong>Liftoff</strong> peuvent aussi enchérir par Google. Ces services publicitaires collectent eux-mêmes certaines données, décrites à la section 7.</li>
 <li>Les achats passent par <strong>Google Play</strong> : nous ne voyons jamais vos données de paiement.</li>
@@ -291,7 +304,7 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <li><strong>Crashlytics :</strong> les rapports de plantage et leurs identifiants sont gardés 90 jours.</li>
 <li><strong>Google Play Jeux :</strong> ce que décrit la section 1 est gardé par Google sur votre compte. Ni désinstaller le jeu ni couper les statistiques ne l’efface ; la section 1 explique comment faire.</li>
 </ul>
-<p>Les statistiques ne contenant ni nom ni coordonnées, nous ne pouvons en général pas savoir lesquelles sont les vôtres. Si vous voulez que nous essayions de les effacer, écrivez-nous.</p>
+<p>Les statistiques ne contenant ni nom ni coordonnées, nous ne pouvons en général pas savoir lesquelles sont les vôtres. Si vous voulez que nous essayions de les effacer, la section 12 explique comment le demander.</p>
 
 <h2>6. Qui traite les statistiques, et où</h2>
 <p>Google traite les statistiques pour notre compte, comme prestataire (« sous-traitant »), selon les conditions de Firebase et leurs conditions de traitement et de sécurité des données. Les données sont chiffrées pendant le transfert (HTTPS) et peuvent être traitées dans tout pays où Google a des installations, avec les garanties prévues par ces conditions. Pour les statistiques, les signaux de consentement liés à la publicité sont toujours envoyés comme refusés. Nous ne partageons ces données avec personne d’autre.</p>
@@ -338,7 +351,16 @@ footer{color:var(--mute);font-size:.85rem;padding-top:2rem;padding-bottom:2.5rem
 <h2>11. Vos droits</h2>
 <p>Selon votre lieu de résidence (par exemple avec le RGPD en Europe), vous pouvez demander l’accès à vos données, leur correction ou leur effacement, vous opposer à leur usage, et retirer votre consentement à tout moment. Vous pouvez aussi saisir votre autorité de protection des données (en France, la CNIL).</p>
 
-<h2>12. Modifications</h2>
+<h2>12. Comment demander l’effacement de vos données</h2>
+<p><strong>Écrivez à GoodApps Studio</strong> à <a href="mailto:crescoapps@gmail.com">crescoapps@gmail.com</a>, avec pour objet « Lapilla : effacer mes données ». Indiquez votre pays, le modèle de votre téléphone et la date approximative d’installation du jeu : cela peut nous aider à chercher vos statistiques.</p>
+<ul>
+<li><strong>Ce que nous effaçons :</strong> les statistiques et les rapports de plantage que nous pouvons reconnaître comme les vôtres. Ils ne contiennent ni nom ni coordonnées : souvent, nous ne pouvons pas les retrouver. Dans ce cas, ils s’effacent sans demande : après 2 mois pour les statistiques détaillées, 90 jours pour les rapports de plantage.</li>
+<li><strong>Ce qui est gardé :</strong> les totaux agrégés, qui ne contiennent aucun identifiant.</li>
+<li><strong>Ce que vous effacez vous-même :</strong> la copie gardée par Google Play Jeux, avec les étapes de la section 1, et le fichier de votre téléphone, en désinstallant le jeu ou en effaçant ses données.</li>
+<li><strong>Ce que d’autres détiennent :</strong> les données collectées par les services publicitaires relèvent de leurs propres politiques (section 7), et vos achats sont gardés par Google Play.</li>
+</ul>
+
+<h2>13. Modifications</h2>
 <p>Si cette politique change, nous mettrons à jour cette page et la date en haut.</p>
 
 <h2>Contact</h2>
